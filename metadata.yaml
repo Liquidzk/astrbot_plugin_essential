@@ -1,6 +1,6 @@
 name: astrbot_plugin_essential
-desc: 支持多个娱乐功能！！随机动漫图片、以图搜番（适配手机QQ和微信）、MC服务器、一言、今天吃什么、群早晚安记录、EPIC喜加一。帮助：https://github.com/Soulter/astrbot_plugin_essential
-help:
-version: v1.1.0
-author: Soulter,FateTrial
-repo: https://github.com/Soulter/astrbot_plugin_essential
+desc: 支持随机动漫图片、以图搜番、MC 服务器查询、一言、今天吃什么、群早晚安记录和 EPIC 喜加一。
+help: 所有指令均使用 / 前缀，详见 README.md
+version: v1.1.1
+author: Soulter,FateTrial,Liquidzk
+repo: https://github.com/Liquidzk/astrbot_plugin_essential

@@ -17,7 +17,20 @@ from astrbot.api.star import register, Star
 logger = logging.getLogger("astrbot")
 
 
-@register("astrbot_plugin_essential", "Soulter", "", "", "")
+class SlashPrefixFilter(filter.CustomFilter):
+    """Require this plugin's commands to use the configured slash prefix."""
+
+    def filter(self, event: AstrMessageEvent, cfg: AstrBotConfig) -> bool:
+        original_text = getattr(event.message_obj, "message_str", "")
+        return original_text.lstrip().startswith("/")
+
+
+@register(
+    "astrbot_plugin_essential",
+    "Soulter,FateTrial,Liquidzk",
+    "AstrBot 娱乐功能合集",
+    "1.1.1",
+)
 class Main(Star):
     def __init__(self, context: Context, config: AstrBotConfig) -> None:
         super().__init__(context)
@@ -154,6 +167,7 @@ class Main(Star):
                 raise e
 
     @filter.command("喜报")
+    @filter.custom_filter(SlashPrefixFilter, False)
     async def congrats(self, message: AstrMessageEvent):
         """喜报生成器"""
         msg = message.message_str.replace("喜报", "").strip()
@@ -186,6 +200,7 @@ class Main(Star):
         return CommandResult().file_image("congrats_result.jpg")
 
     @filter.command("悲报")
+    @filter.custom_filter(SlashPrefixFilter, False)
     async def uncongrats(self, message: AstrMessageEvent):
         """悲报生成器"""
         msg = message.message_str.replace("悲报", "").strip()
@@ -218,6 +233,7 @@ class Main(Star):
         return CommandResult().file_image("uncongrats_result.jpg")
 
     @filter.command("moe")
+    @filter.custom_filter(SlashPrefixFilter, False)
     async def get_moe(self, message: AstrMessageEvent):
         """随机动漫图片"""
         shuffle = random.sample(self.moe_urls, len(self.moe_urls))
@@ -242,6 +258,7 @@ class Main(Star):
             return CommandResult().error(f"保存图片失败: {e}")
 
     @filter.command("搜番")
+    @filter.custom_filter(SlashPrefixFilter, False)
     async def get_search_anime(self, message: AstrMessageEvent):
         """以图搜番"""
         sender = message.get_sender_id()
@@ -258,6 +275,7 @@ class Main(Star):
             yield message.plain_result("🧐你没有发送图片，搜番请求已取消了喵")
 
     @filter.command("mcs")
+    @filter.custom_filter(SlashPrefixFilter, False)
     async def mcs(self, message: AstrMessageEvent):
         """查mc服务器"""
         message_str = message.message_str
@@ -323,6 +341,7 @@ class Main(Star):
         return CommandResult().message(result_text).use_t2i(False)
 
     @filter.command("一言")
+    @filter.custom_filter(SlashPrefixFilter, False)
     async def hitokoto(self, message: AstrMessageEvent):
         """来一条一言"""
         url = "https://v1.hitokoto.cn"
@@ -343,6 +362,7 @@ class Main(Star):
             )
 
     @filter.command("今天吃什么")
+    @filter.custom_filter(SlashPrefixFilter, False)
     async def what_to_eat(self, message: AstrMessageEvent):
         """今天吃什么"""
         if "添加" in message.message_str:
@@ -350,7 +370,7 @@ class Main(Star):
             # 今天吃什么 添加 xxx xxx xxx
             if len(l) < 3:
                 return CommandResult().error(
-                    "格式：今天吃什么 添加 [食物1] [食物2] ..."
+                    "格式：/今天吃什么 添加 [食物1] [食物2] ..."
                 )
             self.what_to_eat_data += l[2:]  # 添加食物
             await self.save_what_eat_data()
@@ -360,7 +380,7 @@ class Main(Star):
             # 今天吃什么 删除 xxx xxx xxx
             if len(l) < 3:
                 return CommandResult().error(
-                    "格式：今天吃什么 删除 [食物1] [食物2] ..."
+                    "格式：/今天吃什么 删除 [食物1] [食物2] ..."
                 )
             for i in l[2:]:
                 if i in self.what_to_eat_data:
@@ -372,6 +392,7 @@ class Main(Star):
         return CommandResult().message(ret)
 
     @filter.command("喜加一")
+    @filter.custom_filter(SlashPrefixFilter, False)
     async def epic_free_game(self, message: AstrMessageEvent):
         """EPIC 喜加一"""
         url = "https://store-site-backend-static-ipv4.ak.epicgames.com/freeGamesPromotions"
@@ -446,7 +467,8 @@ class Main(Star):
             .use_t2i(False)
         )
 
-    @filter.regex(r"^(早安|晚安)")
+    @filter.command("早安", alias={"晚安"})
+    @filter.custom_filter(SlashPrefixFilter, False)
     async def good_morning(self, message: AstrMessageEvent):
         """和Bot说早晚安，记录睡眠时间，培养良好作息"""
         # CREDIT: 灵感部分借鉴自：https://github.com/MinatoAquaCrews/nonebot_plugin_morning
